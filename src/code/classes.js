@@ -712,11 +712,14 @@ export class EnhancedShutterCardNew extends LitElement{
       const allSt = allAppr ? areaButtonStyle(allAppr, false, 'var(--primary-color, #2196F3)') : '';
       const allShades = this.cardCfg.allShadesButton() ? html`
         <div class="${C.ESC_CLASS_AREA_BUTTON} esc-all-shades" style=${allSt || ''}>
+          <span class="esc-all-title">${this.cardCfg.allShadesTitle()}</span>
+          <div class="esc-all-row">
           <button class="esc-all-half" title="Open every cover on this card"
             @click=${() => this.allShadesCommand(C.ACTION_SHUTTER_OPEN)}>${this.cardCfg.allShadesOpenLabel()}</button>
           <span class="esc-all-sep"></span>
           <button class="esc-all-half" title="Close every cover on this card"
             @click=${() => this.allShadesCommand(C.ACTION_SHUTTER_CLOSE)}>${this.cardCfg.allShadesCloseLabel()}</button>
+          </div>
         </div>` : '';
       const buttons = html`
         <div class="${C.ESC_CLASS_AREA_BUTTONS}${btnModeCls}${btnTextCls}" style="${this.cardCfg.areaButtonsScaleStyle()}">
@@ -1104,15 +1107,21 @@ export class EnhancedShutterCardNew extends LitElement{
       .${C.ESC_CLASS_AREA_BUTTON}:hover {
         background: var(--ltek-c-accent-fade-soft, rgba(var(--rgb-primary-color,33,150,243),0.08));
       }
-      /* All Shades split button: two halves inside one area-button frame */
-      .${C.ESC_CLASS_AREA_BUTTON}.esc-all-shades { display: flex; align-items: stretch; padding: 0; overflow: hidden; cursor: default; }
+      /* All Shades button: the title centred on top, Open | Close beneath it. Text wraps rather than
+         overflowing the button, so it fits whatever width the button column gives it. */
+      .${C.ESC_CLASS_AREA_BUTTON}.esc-all-shades {
+        display: flex; flex-direction: column; align-items: stretch; padding: 0; overflow: hidden;
+        cursor: default; white-space: normal; min-width: 0;
+      }
+      .esc-all-title { padding: 8px 10px 2px; text-align: center; overflow-wrap: anywhere; }
+      .esc-all-row { display: flex; align-items: stretch; min-width: 0; }
       .esc-all-half {
         flex: 1 1 0; min-width: 0; background: none; border: none; color: inherit; font: inherit;
-        padding: 12px 10px; cursor: pointer; white-space: nowrap;
+        padding: 6px 8px 10px; cursor: pointer; white-space: normal; overflow-wrap: anywhere;
       }
       .esc-all-half:hover { background: var(--ltek-c-accent-fade-soft, rgba(var(--rgb-primary-color,33,150,243),0.08)); }
       .esc-all-half:active { background: var(--ltek-c-accent-fade, rgba(var(--rgb-primary-color,33,150,243),0.16)); }
-      .esc-all-sep { flex: 0 0 1px; align-self: stretch; margin: 8px 0; background: var(--divider-color, #3a3a3a); }
+      .esc-all-sep { flex: 0 0 1px; align-self: stretch; margin: 4px 0 8px; background: var(--divider-color, #3a3a3a); }
       .${C.ESC_CLASS_AREA_BUTTON_ACTIVE} {
         border-color: var(--primary-color, #2196F3);
         background: var(--ltek-c-accent-fade, rgba(var(--rgb-primary-color,33,150,243),0.12));
@@ -2259,7 +2268,7 @@ export class cardCfg {
      C.CONFIG_AREA_BUTTONS_SCALE, C.CONFIG_CARD_PAD_TOP, C.CONFIG_CARD_PAD_RIGHT, C.CONFIG_CARD_PAD_BOTTOM,
      C.CONFIG_CARD_PAD_LEFT, C.CONFIG_COVERS_ALIGN, C.CONFIG_AREA_BUTTONS_ALIGN,
      C.CONFIG_COLLAPSE_LINE, C.CONFIG_COLLAPSE_GAP, C.CONFIG_COVERS_SCALE,
-     C.CONFIG_ALL_SHADES_BUTTON, C.CONFIG_ALL_SHADES_POSITION, C.CONFIG_ALL_SHADES_OPEN_LABEL, C.CONFIG_ALL_SHADES_CLOSE_LABEL]
+     C.CONFIG_ALL_SHADES_BUTTON, C.CONFIG_ALL_SHADES_POSITION, C.CONFIG_ALL_SHADES_TITLE, C.CONFIG_ALL_SHADES_OPEN_LABEL, C.CONFIG_ALL_SHADES_CLOSE_LABEL]
       .forEach(k => this.#storeKey(k, cfg[k]));
     this.groupWithCovers(cfg[C.CONFIG_GROUP_WITH_COVERS]);
     this.groupSticky(cfg[C.CONFIG_GROUP_STICKY]);
@@ -2390,8 +2399,9 @@ export class cardCfg {
   collapseGap(){ const v = Number(this.#getCfg(C.CONFIG_COLLAPSE_GAP)); return Number.isFinite(v) && v >= 0 ? v : 12; }
   allShadesButton(){ return this.#getCfg(C.CONFIG_ALL_SHADES_BUTTON) === true; }
   allShadesFirst(){ return this.#getCfg(C.CONFIG_ALL_SHADES_POSITION) === 'first'; }
-  allShadesOpenLabel(){ return this.#getCfg(C.CONFIG_ALL_SHADES_OPEN_LABEL) || 'Open All'; }
-  allShadesCloseLabel(){ return this.#getCfg(C.CONFIG_ALL_SHADES_CLOSE_LABEL) || 'Close All'; }
+  allShadesTitle(){ return this.#getCfg(C.CONFIG_ALL_SHADES_TITLE) || 'All'; }
+  allShadesOpenLabel(){ return this.#getCfg(C.CONFIG_ALL_SHADES_OPEN_LABEL) || 'Open'; }
+  allShadesCloseLabel(){ return this.#getCfg(C.CONFIG_ALL_SHADES_CLOSE_LABEL) || 'Close'; }
   coversAlign(){ const v = this.#getCfg(C.CONFIG_COVERS_ALIGN); return v === 'center-group' || v === 'center-card' ? v : 'start'; }
   areaButtonsAlign(){ const v = this.#getCfg(C.CONFIG_AREA_BUTTONS_ALIGN); return v === 'center-covers' || v === 'center-card' ? v : 'start'; }
   groupScaleStyle(){

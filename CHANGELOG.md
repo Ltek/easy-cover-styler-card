@@ -5,6 +5,13 @@ resets. Newest first.
 
 ---
 
+## v2026.11.08.198
+
+- **All Shades button: two rows, and it wraps.** The title ("All") is centred on the top row with
+  **Open | Close** beneath it. The halves no longer refuse to wrap, so the text stays inside the button
+  instead of running off the edge. New `all_shades_title` (default "All"); the Open / Close labels now
+  default to "Open" and "Close".
+
 ## v2026.11.08.197
 
 - **All Shades Open / Close button** in the Area Buttons panel (Layout → Area Buttons Panel). A split

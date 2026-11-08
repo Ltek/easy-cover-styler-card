@@ -197,7 +197,7 @@ export const HA_CARD_NAME = "easy-cover-styler-card";
 export const HA_SHUTTER_NAME = `easy-cover-styler`;
 export const HA_EDITOR_NAME = "easy-cover-styler-card-editor";
 export const CARD_DISPLAY_NAME = "Easy Cover Styler Card";
-export const CARD_VERSION = '2026.11.08.197';   // single source of truth (editor header + console banner)
+export const CARD_VERSION = '2026.11.08.198';   // single source of truth (editor header + console banner)
 export const HA_HUI_VIEW = 'hui-view';
 export const SPACE = ' ';
 
@@ -391,6 +391,7 @@ export const CONFIG_COLLAPSE_GAP = 'collapse_gap';               // v186: px bet
 // All Shades split button in the Area Buttons panel: Open All | Close All for every cover on the card
 export const CONFIG_ALL_SHADES_BUTTON = 'all_shades_button';         // bool
 export const CONFIG_ALL_SHADES_POSITION = 'all_shades_position';     // first | last
+export const CONFIG_ALL_SHADES_TITLE = 'all_shades_title';           // top row, default 'All'
 export const CONFIG_ALL_SHADES_OPEN_LABEL = 'all_shades_open_label';
 export const CONFIG_ALL_SHADES_CLOSE_LABEL = 'all_shades_close_label';
 export const CONFIG_COVERS_ALIGN = 'covers_align';               // start | center-group | center-card
@@ -1055,6 +1056,7 @@ export const CONFIG_DEFAULT ={
   [CONFIG_COLLAPSE_GAP]: 12,
   [CONFIG_ALL_SHADES_BUTTON]: false,
   [CONFIG_ALL_SHADES_POSITION]: 'last',
+  [CONFIG_ALL_SHADES_TITLE]: '',
   [CONFIG_ALL_SHADES_OPEN_LABEL]: '',
   [CONFIG_ALL_SHADES_CLOSE_LABEL]: '',
   [CONFIG_COVERS_ALIGN]: 'start',
