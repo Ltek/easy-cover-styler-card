@@ -5,6 +5,16 @@ resets. Newest first.
 
 ---
 
+## v2026.11.08.199
+
+- **All Shades button: Single Row layout (new default).** `[ ↑ | All | ↓ ]` — the title in the
+  middle with an open and a close control on either side, at the same height as the other area
+  buttons. `all_shades_layout`: `row` (default) or `stacked` (the two-row look from v198).
+- **Side Content:** Icons (default), Text, or Icon + Text (`all_shades_sides`). Icons default to
+  arrow up / arrow down and can be changed (`all_shades_open_icon`, `all_shades_close_icon`).
+- **Tap Title to Stop All** (`all_shades_stop`, off by default): makes the "All" label a Stop button
+  for every cover on the card.
+
 ## v2026.11.08.198
 
 - **All Shades button: two rows, and it wraps.** The title ("All") is centred on the top row with

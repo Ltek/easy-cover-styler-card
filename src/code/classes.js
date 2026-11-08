@@ -22,7 +22,7 @@ import {
 import * as HtmlBlocks from './htmlBlocks.js';
 import {EscImages} from './escImages.js';
 import {xyPair} from './xyPair.js';
-import {dividerLineHtml, dividerVerticalHtml, DIVIDER_GRADIENT_PATTERNS} from './dividers.js';
+import {dividerLineHtml, dividerVerticalHtml, DIVIDER_GRADIENT_PATTERNS, normalizeIcon} from './dividers.js';
 import {ensureButtonStyleLibrary, offButtonStyleLibrary, resolveButtonAppearance, areaButtonStyle, areaButtonIcon} from './buttonStyles.js';
 import {ensureModernStyleLibrary, offModernStyleLibrary} from './modernStyles.js';
 import {ensureCoverStyleLibrary, offCoverStyleLibrary, resolveCoverStyle} from './coverStyles.js';
@@ -710,16 +710,27 @@ export class EnhancedShutterCardNew extends LitElement{
       const allRef = this.cardCfg.areaButtonStyle();
       const allAppr = allRef ? resolveButtonAppearance(allRef, false) : null;
       const allSt = allAppr ? areaButtonStyle(allAppr, false, 'var(--primary-color, #2196F3)') : '';
-      const allShades = this.cardCfg.allShadesButton() ? html`
-        <div class="${C.ESC_CLASS_AREA_BUTTON} esc-all-shades" style=${allSt || ''}>
-          <span class="esc-all-title">${this.cardCfg.allShadesTitle()}</span>
-          <div class="esc-all-row">
-          <button class="esc-all-half" title="Open every cover on this card"
-            @click=${() => this.allShadesCommand(C.ACTION_SHUTTER_OPEN)}>${this.cardCfg.allShadesOpenLabel()}</button>
-          <span class="esc-all-sep"></span>
-          <button class="esc-all-half" title="Close every cover on this card"
-            @click=${() => this.allShadesCommand(C.ACTION_SHUTTER_CLOSE)}>${this.cardCfg.allShadesCloseLabel()}</button>
-          </div>
+      // Single Row (default): [ open | All | close ], the same height as the other area buttons.
+      // Two Rows: the title on top, Open | Close beneath. Tapping the title can stop every cover.
+      const cc = this.cardCfg;
+      const side = (cmd, label, icon, tip) => {
+        const s = cc.allShadesStacked() ? 'text' : cc.allShadesSides();
+        return html`<button class="esc-all-half esc-all-${s}" title=${tip} aria-label=${tip}
+          @click=${() => this.allShadesCommand(cmd)}>${s !== 'text' ? html`<ha-icon icon=${icon}></ha-icon>` : ''}${
+            s !== 'icons' ? html`<span>${label}</span>` : ''}</button>`;
+      };
+      const openBtn = side(C.ACTION_SHUTTER_OPEN, cc.allShadesOpenLabel(), cc.allShadesOpenIcon(), 'Open every cover on this card');
+      const closeBtn = side(C.ACTION_SHUTTER_CLOSE, cc.allShadesCloseLabel(), cc.allShadesCloseIcon(), 'Close every cover on this card');
+      const title = cc.allShadesStop()
+        ? html`<button class="esc-all-title esc-all-stop" title="Stop every cover on this card"
+            @click=${() => this.allShadesCommand(C.ACTION_SHUTTER_STOP)}>${cc.allShadesTitle()}</button>`
+        : html`<span class="esc-all-title">${cc.allShadesTitle()}</span>`;
+      const sep = html`<span class="esc-all-sep"></span>`;
+      const allShades = cc.allShadesButton() ? html`
+        <div class="${C.ESC_CLASS_AREA_BUTTON} esc-all-shades ${cc.allShadesStacked() ? 'stacked' : 'single'}" style=${allSt || ''}>
+          ${cc.allShadesStacked()
+            ? html`${title}<div class="esc-all-row">${openBtn}${sep}${closeBtn}</div>`
+            : html`${openBtn}${sep}${title}${sep}${closeBtn}`}
         </div>` : '';
       const buttons = html`
         <div class="${C.ESC_CLASS_AREA_BUTTONS}${btnModeCls}${btnTextCls}" style="${this.cardCfg.areaButtonsScaleStyle()}">
@@ -1107,21 +1118,33 @@ export class EnhancedShutterCardNew extends LitElement{
       .${C.ESC_CLASS_AREA_BUTTON}:hover {
         background: var(--ltek-c-accent-fade-soft, rgba(var(--rgb-primary-color,33,150,243),0.08));
       }
-      /* All Shades button: the title centred on top, Open | Close beneath it. Text wraps rather than
-         overflowing the button, so it fits whatever width the button column gives it. */
+      /* All Shades button. Single: [open | All | close] in one row at the normal button height.
+         Stacked: the title on top, Open | Close beneath. Text wraps rather than overflowing. */
       .${C.ESC_CLASS_AREA_BUTTON}.esc-all-shades {
-        display: flex; flex-direction: column; align-items: stretch; padding: 0; overflow: hidden;
+        display: flex; align-items: stretch; padding: 0; overflow: hidden;
         cursor: default; white-space: normal; min-width: 0;
       }
-      .esc-all-title { padding: 8px 10px 2px; text-align: center; overflow-wrap: anywhere; }
+      .esc-all-shades.stacked { flex-direction: column; }
       .esc-all-row { display: flex; align-items: stretch; min-width: 0; }
-      .esc-all-half {
-        flex: 1 1 0; min-width: 0; background: none; border: none; color: inherit; font: inherit;
-        padding: 6px 8px 10px; cursor: pointer; white-space: normal; overflow-wrap: anywhere;
+      .esc-all-title {
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        overflow-wrap: anywhere; background: none; border: none; color: inherit; font: inherit;
       }
-      .esc-all-half:hover { background: var(--ltek-c-accent-fade-soft, rgba(var(--rgb-primary-color,33,150,243),0.08)); }
-      .esc-all-half:active { background: var(--ltek-c-accent-fade, rgba(var(--rgb-primary-color,33,150,243),0.16)); }
-      .esc-all-sep { flex: 0 0 1px; align-self: stretch; margin: 4px 0 8px; background: var(--divider-color, #3a3a3a); }
+      .esc-all-shades.single .esc-all-title { flex: 1 1 auto; padding: 12px 6px; min-width: 0; }
+      .esc-all-shades.stacked .esc-all-title { padding: 8px 10px 2px; }
+      .esc-all-stop { cursor: pointer; }
+      .esc-all-half {
+        display: flex; align-items: center; justify-content: center; gap: 4px;
+        min-width: 0; background: none; border: none; color: inherit; font: inherit;
+        cursor: pointer; white-space: normal; overflow-wrap: anywhere;
+      }
+      .esc-all-shades.single .esc-all-half { flex: 0 0 auto; padding: 0 10px; }
+      .esc-all-shades.single .esc-all-half.esc-all-icons { min-width: 40px; padding: 0 8px; }
+      .esc-all-shades.stacked .esc-all-half { flex: 1 1 0; padding: 6px 8px 10px; }
+      .esc-all-half ha-icon { --mdc-icon-size: 20px; flex: none; }
+      .esc-all-half:hover, .esc-all-stop:hover { background: var(--ltek-c-accent-fade-soft, rgba(var(--rgb-primary-color,33,150,243),0.08)); }
+      .esc-all-half:active, .esc-all-stop:active { background: var(--ltek-c-accent-fade, rgba(var(--rgb-primary-color,33,150,243),0.16)); }
+      .esc-all-sep { flex: 0 0 1px; align-self: stretch; margin: 8px 0; background: var(--divider-color, #3a3a3a); }
       .${C.ESC_CLASS_AREA_BUTTON_ACTIVE} {
         border-color: var(--primary-color, #2196F3);
         background: var(--ltek-c-accent-fade, rgba(var(--rgb-primary-color,33,150,243),0.12));
@@ -2268,7 +2291,8 @@ export class cardCfg {
      C.CONFIG_AREA_BUTTONS_SCALE, C.CONFIG_CARD_PAD_TOP, C.CONFIG_CARD_PAD_RIGHT, C.CONFIG_CARD_PAD_BOTTOM,
      C.CONFIG_CARD_PAD_LEFT, C.CONFIG_COVERS_ALIGN, C.CONFIG_AREA_BUTTONS_ALIGN,
      C.CONFIG_COLLAPSE_LINE, C.CONFIG_COLLAPSE_GAP, C.CONFIG_COVERS_SCALE,
-     C.CONFIG_ALL_SHADES_BUTTON, C.CONFIG_ALL_SHADES_POSITION, C.CONFIG_ALL_SHADES_TITLE, C.CONFIG_ALL_SHADES_OPEN_LABEL, C.CONFIG_ALL_SHADES_CLOSE_LABEL]
+     C.CONFIG_ALL_SHADES_BUTTON, C.CONFIG_ALL_SHADES_POSITION, C.CONFIG_ALL_SHADES_TITLE, C.CONFIG_ALL_SHADES_LAYOUT, C.CONFIG_ALL_SHADES_SIDES,
+     C.CONFIG_ALL_SHADES_OPEN_ICON, C.CONFIG_ALL_SHADES_CLOSE_ICON, C.CONFIG_ALL_SHADES_STOP, C.CONFIG_ALL_SHADES_OPEN_LABEL, C.CONFIG_ALL_SHADES_CLOSE_LABEL]
       .forEach(k => this.#storeKey(k, cfg[k]));
     this.groupWithCovers(cfg[C.CONFIG_GROUP_WITH_COVERS]);
     this.groupSticky(cfg[C.CONFIG_GROUP_STICKY]);
@@ -2399,6 +2423,11 @@ export class cardCfg {
   collapseGap(){ const v = Number(this.#getCfg(C.CONFIG_COLLAPSE_GAP)); return Number.isFinite(v) && v >= 0 ? v : 12; }
   allShadesButton(){ return this.#getCfg(C.CONFIG_ALL_SHADES_BUTTON) === true; }
   allShadesFirst(){ return this.#getCfg(C.CONFIG_ALL_SHADES_POSITION) === 'first'; }
+  allShadesStacked(){ return this.#getCfg(C.CONFIG_ALL_SHADES_LAYOUT) === 'stacked'; }
+  allShadesSides(){ const v = this.#getCfg(C.CONFIG_ALL_SHADES_SIDES); return v === 'text' || v === 'both' ? v : 'icons'; }
+  allShadesOpenIcon(){ return normalizeIcon(this.#getCfg(C.CONFIG_ALL_SHADES_OPEN_ICON)) || 'mdi:arrow-up'; }
+  allShadesCloseIcon(){ return normalizeIcon(this.#getCfg(C.CONFIG_ALL_SHADES_CLOSE_ICON)) || 'mdi:arrow-down'; }
+  allShadesStop(){ return this.#getCfg(C.CONFIG_ALL_SHADES_STOP) === true; }
   allShadesTitle(){ return this.#getCfg(C.CONFIG_ALL_SHADES_TITLE) || 'All'; }
   allShadesOpenLabel(){ return this.#getCfg(C.CONFIG_ALL_SHADES_OPEN_LABEL) || 'Open'; }
   allShadesCloseLabel(){ return this.#getCfg(C.CONFIG_ALL_SHADES_CLOSE_LABEL) || 'Close'; }
