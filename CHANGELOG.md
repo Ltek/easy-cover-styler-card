@@ -5,6 +5,15 @@ resets. Newest first.
 
 ---
 
+## v2026.11.08.197
+
+- **All Shades Open / Close button** in the Area Buttons panel (Layout → Area Buttons Panel). A split
+  button: one half opens, the other closes, every cover on the card across all areas, labels and listed
+  covers, in a single call each. Covers in passive mode are skipped. Off by default
+  (`all_shades_button`); position First / Last (`all_shades_position`, default Last); labels
+  `all_shades_open_label` / `all_shades_close_label` (default "Open All" / "Close All"). It uses the
+  Area Button Style, so it matches the other buttons.
+
 ## v2026.10.30.196
 
 - **Named "Easy Cover Styler Card (Ltek)" in Home Assistant's *Add card* picker**, matching its HACS name, so searching "Ltek" finds it. The card type is unchanged, so existing dashboards are not affected.
