@@ -1,18 +1,24 @@
-# Easy Cover Styler Card
+<h1 align="center">Easy Cover Styler Card (Ltek)</h1>
 
-A Home Assistant Dashboard card for **shutters, blinds, curtains, shades and awnings**. Each cover is
-drawn as an animated window you can tap or drag, or as a coloured slider. Different kinds of cover can
-sit side by side on one card, and everything is set up in a visual editor.
+<p align="center">
+  <img src="brand/icon.png" alt="Easy Cover Styler Card" width="128">
+</p>
 
-Full history in [CHANGELOG.md](CHANGELOG.md).
+<p align="center">
+  <strong>Shutters, blinds, curtains, shades and awnings, drawn as animated windows</strong><br>
+  Tap or drag each cover, or use a coloured slider. Different kinds of cover can sit side by side on one card, and everything is set up in a visual editor.<br>
+  <a href="CHANGELOG.md">Version history</a>
+</p>
+
+<p align="center">
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=Ltek&repository=easy-cover-styler-card&category=plugin"><img src="https://my.home-assistant.io/badges/hacs_repository.svg" alt="Open your Home Assistant instance and open this repository in HACS."></a>
+</p>
 
 ---
 
 ## Installation
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Ltek&repository=easy-cover-styler-card&category=plugin)
-
-1. Click the button above. It opens HACS in your Home Assistant with this repository filled in.
+1. Click the button at the top of this page. It opens HACS in your Home Assistant with this repository filled in.
 2. Add it, then click **Download**. HACS registers the Dashboard resource for you.
 3. Hard-refresh the browser (Ctrl/Cmd + Shift + R).
 4. On a dashboard: **+ Add card → Easy Cover Styler Card**.
